@@ -1,11 +1,5 @@
 from django.db.models import TextChoices
-from django.utils.translation import gettext_lazy as _, pgettext_lazy
-
-
-class WorkflowStatus(TextChoices):
-    enabled = 'enabled', pgettext_lazy('workflow status', 'Enabled')
-    disabled = 'disabled', pgettext_lazy('workflow status', 'Disabled')
-    archived = 'archived', _('Archived')
+from django.utils.translation import gettext_lazy as _
 
 
 class NodeType(TextChoices):

@@ -7,24 +7,9 @@ from orgs.models import Organization
 from orgs.utils import tmp_to_root_org
 from tickets.const import TicketOrigin
 from tickets.models import (
-    Ticket, ApprovalTask, Workflow,
+    Ticket, ApprovalTask,
 )
 from assets.models import Asset
-from tickets.workflow.const import WorkflowStatus
-
-
-class WorkflowFilter(BaseFilterSet):
-    status = filters.ChoiceFilter(choices=WorkflowStatus.choices, method='filter_status', label=_('Status'))
-
-    class Meta:
-        model = Workflow
-        fields = ['type', 'enabled', 'status']
-
-    @staticmethod
-    def filter_status(queryset, name, value):
-        if value == WorkflowStatus.archived:
-            return queryset.filter(archived=True)
-        return queryset.filter(archived=False, enabled=value == WorkflowStatus.enabled)
 
 
 class TicketFilter(BaseFilterSet):

@@ -439,10 +439,6 @@ class Asset(NodesRelationMixin, LabeledMixin, AbsConnectivity, JSONFilterMixin, 
         fake_node.is_node = False
         return fake_node
 
-    @property
-    def icon_url(self):
-        return self.platform.icon_url
-
     def get_icon_skin(self):
         if self.category == 'device':
             return 'switch'
@@ -472,7 +468,6 @@ class Asset(NodesRelationMixin, LabeledMixin, AbsConnectivity, JSONFilterMixin, 
                     'name': self.name,
                     'address': self.address,
                     'protocols': self.protocols,
-                    'icon_url': self.icon_url,
                 }
             }
         }
