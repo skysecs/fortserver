@@ -16,6 +16,10 @@ from common.serializers import (
 )
 from common.serializers.fields import LabeledChoiceField, ObjectRelatedField
 from ..const import Category, AllTypes, Protocol, SuMethodChoices
+from ..const.protocol import (
+    RDS_LOAD_BALANCE_OPTION_PREFIX,
+    is_valid_rdp_load_balance_info,
+)
 from ..models import Platform, PlatformProtocol, PlatformAutomation
 
 __all__ = [
@@ -165,6 +169,37 @@ class PlatformProtocolSerializer(serializers.ModelSerializer):
                 "help_text": _("This protocol is public, asset will show this protocol to user")
             },
         }
+
+    def to_internal_value(self, data):
+        validated_data = super().to_internal_value(data)
+        protocol = validated_data.get('name', getattr(self.instance, 'name', None))
+        if protocol != Protocol.rdp:
+            return validated_data
+
+        # Validate raw input so nested writes and CharField coercion follow the same rules.
+        setting = self.fields['setting'].get_value(data)
+        if not isinstance(setting, dict) or 'load_balance_info' not in setting:
+            return validated_data
+
+        value = setting['load_balance_info']
+        try:
+            if not isinstance(value, str) or not value.isprintable():
+                raise serializers.ValidationError(_('Enter a single line of text.'))
+            value = value.strip()
+            if value.lower().startswith(RDS_LOAD_BALANCE_OPTION_PREFIX):
+                value = value[len(RDS_LOAD_BALANCE_OPTION_PREFIX):].strip()
+            value = serializers.CharField(allow_blank=True, max_length=4096).run_validation(value)
+            if value and not is_valid_rdp_load_balance_info(value):
+                raise serializers.ValidationError(
+                    _('Enter a valid RDS load balancing token, e.g. tsv://MS Terminal Services Plugin.1.RDS-Lab.')
+                )
+        except serializers.ValidationError as exc:
+            raise serializers.ValidationError({
+                'setting': {'load_balance_info': exc.detail}
+            }) from exc
+
+        validated_data['setting'] = {**(validated_data.get('setting') or {}), 'load_balance_info': value}
+        return validated_data
 
     def get_setting_serializer(self):
         request = self.context.get('request')
