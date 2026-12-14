@@ -9,7 +9,7 @@ come from [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0);
 - `windows`: fortserver/lina: src/assets/img/icons/windows.png
 - `macos`: fortserver/luna: public/icons/macos.svg (neutral gray for cross-origin images)
 - `bsd`: fortserver/lina: src/assets/img/icons/bsd.png
-- `gateway`: fortserver/lina: src/assets/img/icons/gateway.png
+- `gateway`: Tabler Icons (MIT): network
 - `mysql`: fortserver/lina: src/assets/img/icons/mysql.png
 - `mariadb`: fortserver/lina: src/assets/img/icons/mariadb.png
 - `oracle`: fortserver/lina: src/assets/img/icons/oracle.png
@@ -20,7 +20,7 @@ come from [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0);
 - `db2`: fortserver/lina: src/assets/img/icons/db2.png
 - `clickhouse`: fortserver/lina: src/assets/img/icons/clickhouse.png
 - `oceanbase`: fortserver/lina: src/assets/img/icons/oceanbase.svg
-- `website`: fortserver/lina: src/assets/img/icons/website.png
+- `website`: Tabler Icons (MIT): world
 - `k8s`: fortserver/lina: src/assets/img/icons/k8s.png
 - `vmware`: fortserver/lina: src/assets/img/icons/vmware.png
 - `device`: fortserver/lina: src/assets/img/icons/general.png
