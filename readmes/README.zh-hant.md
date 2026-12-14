@@ -41,30 +41,37 @@ curl -sSL https://github.com/fortserver/fortserver/releases/latest/download/quic
 
 ## 畫面截圖
 
-<p align="center">
-  <img src="assets/screenshot-01.png" alt="fortserver 特權存取管理儀表板" title="fortserver 特權存取管理儀表板" width="49%" />
-  <img src="assets/screenshot-02.png" alt="fortserver 資產管理" title="fortserver 資產管理" width="49%" />
-</p>
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-01.png" alt="儀表板" width="100%" /><br />儀表板</td>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-02.png" alt="資產管理" width="100%" /><br />資產管理</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-05.png" alt="AI 助理" width="100%" /><br />AI 助理</td>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-06.png" alt="遠端桌面 (RDP)" width="100%" /><br />遠端桌面 (RDP)</td>
+  </tr>
+</table>
 
-<p align="center">
-  <img src="assets/screenshot-03.png" alt="fortserver SSH 連線對話方塊" title="fortserver SSH 連線對話方塊" width="49%" />
-  <img src="assets/screenshot-04.png" alt="fortserver 終端機 AI 提問" title="fortserver 終端機 AI 提問" width="49%" />
-</p>
+<details>
+<summary><b>更多截圖</b></summary>
+<br />
 
-<p align="center">
-  <img src="assets/screenshot-05.png" alt="fortserver AI 助理" title="fortserver AI 助理" width="49%" />
-  <img src="assets/screenshot-06.png" alt="fortserver 遠端桌面工作階段" title="fortserver 遠端桌面工作階段" width="49%" />
-</p>
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-03.png" alt="SSH 連線" width="100%" /><br />SSH 連線</td>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-04.png" alt="終端機 AI 提問" width="100%" /><br />終端機 AI 提問</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-07.png" alt="KoKo TUI 資產瀏覽" width="100%" /><br />KoKo TUI 資產瀏覽</td>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-08.png" alt="KoKo TUI 工作階段管理" width="100%" /><br />KoKo TUI 工作階段管理</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-09.png" alt="KoKo 經典模式首頁" width="100%" /><br />KoKo 經典模式首頁</td>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-10.png" alt="KoKo 經典模式資產列表" width="100%" /><br />KoKo 經典模式資產列表</td>
+  </tr>
+</table>
 
-<p align="center">
-  <img src="assets/screenshot-07.png" alt="KoKo TUI asset browser with searchable authorized assets" title="KoKo TUI asset browser with searchable authorized assets" width="49%" />
-  <img src="assets/screenshot-08.png" alt="KoKo TUI multi-session manager for switching between active SSH sessions" title="KoKo TUI multi-session manager for switching between active SSH sessions" width="49%" />
-</p>
-
-<p align="center">
-  <img src="assets/screenshot-09.png" alt="KoKo classic text-mode home screen with connection shortcuts" title="KoKo classic text-mode home screen with connection shortcuts" width="49%" />
-  <img src="assets/screenshot-10.png" alt="KoKo classic text-mode asset list with authorized SSH targets" title="KoKo classic text-mode asset list with authorized SSH targets" width="49%" />
-</p>
+</details>
 
 ## 元件
 

@@ -47,30 +47,37 @@ Open `https://<fortserver-host>/` in your browser, replacing `<fortserver-host>`
 
 ## Screenshots
 
-<p align="center">
-  <img src="assets/screenshot-01.png" alt="fortserver PAM dashboard" title="fortserver PAM dashboard" width="49%" />
-  <img src="assets/screenshot-02.png" alt="fortserver asset management" title="fortserver asset management" width="49%" />
-</p>
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-01.png" alt="Dashboard" width="100%" /><br />Dashboard</td>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-02.png" alt="Asset management" width="100%" /><br />Asset management</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-05.png" alt="AI assistant" width="100%" /><br />AI assistant</td>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-06.png" alt="Remote desktop (RDP)" width="100%" /><br />Remote desktop (RDP)</td>
+  </tr>
+</table>
 
-<p align="center">
-  <img src="assets/screenshot-03.png" alt="fortserver SSH connection dialog" title="fortserver SSH connection dialog" width="49%" />
-  <img src="assets/screenshot-04.png" alt="fortserver terminal AI prompt" title="fortserver terminal AI prompt" width="49%" />
-</p>
+<details>
+<summary><b>More screenshots</b></summary>
+<br />
 
-<p align="center">
-  <img src="assets/screenshot-05.png" alt="fortserver AI assistant" title="fortserver AI assistant" width="49%" />
-  <img src="assets/screenshot-06.png" alt="fortserver remote desktop session" title="fortserver remote desktop session" width="49%" />
-</p>
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-03.png" alt="SSH connection" width="100%" /><br />SSH connection</td>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-04.png" alt="Terminal AI prompt" width="100%" /><br />Terminal AI prompt</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-07.png" alt="KoKo TUI asset browser" width="100%" /><br />KoKo TUI asset browser</td>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-08.png" alt="KoKo TUI session manager" width="100%" /><br />KoKo TUI session manager</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-09.png" alt="KoKo classic home screen" width="100%" /><br />KoKo classic home screen</td>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-10.png" alt="KoKo classic asset list" width="100%" /><br />KoKo classic asset list</td>
+  </tr>
+</table>
 
-<p align="center">
-  <img src="assets/screenshot-07.png" alt="KoKo TUI asset browser with searchable authorized assets" title="KoKo TUI asset browser with searchable authorized assets" width="49%" />
-  <img src="assets/screenshot-08.png" alt="KoKo TUI multi-session manager for switching between active SSH sessions" title="KoKo TUI multi-session manager for switching between active SSH sessions" width="49%" />
-</p>
-
-<p align="center">
-  <img src="assets/screenshot-09.png" alt="KoKo classic text-mode home screen with connection shortcuts" title="KoKo classic text-mode home screen with connection shortcuts" width="49%" />
-  <img src="assets/screenshot-10.png" alt="KoKo classic text-mode asset list with authorized SSH targets" title="KoKo classic text-mode asset list with authorized SSH targets" width="49%" />
-</p>
+</details>
 
 ## Components
 

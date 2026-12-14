@@ -41,30 +41,37 @@ curl -sSL https://github.com/fortserver/fortserver/releases/latest/download/quic
 
 ## スクリーンショット
 
-<p align="center">
-  <img src="assets/screenshot-01.png" alt="fortserver の PAM ダッシュボード" title="fortserver の PAM ダッシュボード" width="49%" />
-  <img src="assets/screenshot-02.png" alt="fortserver の資産管理" title="fortserver の資産管理" width="49%" />
-</p>
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-01.png" alt="ダッシュボード" width="100%" /><br />ダッシュボード</td>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-02.png" alt="資産管理" width="100%" /><br />資産管理</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-05.png" alt="AI アシスタント" width="100%" /><br />AI アシスタント</td>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-06.png" alt="リモートデスクトップ (RDP)" width="100%" /><br />リモートデスクトップ (RDP)</td>
+  </tr>
+</table>
 
-<p align="center">
-  <img src="assets/screenshot-03.png" alt="fortserver の SSH 接続ダイアログ" title="fortserver の SSH 接続ダイアログ" width="49%" />
-  <img src="assets/screenshot-04.png" alt="fortserver のターミナル AI への質問" title="fortserver のターミナル AI への質問" width="49%" />
-</p>
+<details>
+<summary><b>その他のスクリーンショット</b></summary>
+<br />
 
-<p align="center">
-  <img src="assets/screenshot-05.png" alt="fortserver の AI アシスタント" title="fortserver の AI アシスタント" width="49%" />
-  <img src="assets/screenshot-06.png" alt="fortserver のリモートデスクトップセッション" title="fortserver のリモートデスクトップセッション" width="49%" />
-</p>
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-03.png" alt="SSH 接続" width="100%" /><br />SSH 接続</td>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-04.png" alt="ターミナル AI への質問" width="100%" /><br />ターミナル AI への質問</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-07.png" alt="KoKo TUI 資産ブラウザ" width="100%" /><br />KoKo TUI 資産ブラウザ</td>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-08.png" alt="KoKo TUI セッション管理" width="100%" /><br />KoKo TUI セッション管理</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-09.png" alt="KoKo クラシックモードのホーム画面" width="100%" /><br />KoKo クラシックモードのホーム画面</td>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-10.png" alt="KoKo クラシックモードの資産一覧" width="100%" /><br />KoKo クラシックモードの資産一覧</td>
+  </tr>
+</table>
 
-<p align="center">
-  <img src="assets/screenshot-07.png" alt="KoKo TUI asset browser with searchable authorized assets" title="KoKo TUI asset browser with searchable authorized assets" width="49%" />
-  <img src="assets/screenshot-08.png" alt="KoKo TUI multi-session manager for switching between active SSH sessions" title="KoKo TUI multi-session manager for switching between active SSH sessions" width="49%" />
-</p>
-
-<p align="center">
-  <img src="assets/screenshot-09.png" alt="KoKo classic text-mode home screen with connection shortcuts" title="KoKo classic text-mode home screen with connection shortcuts" width="49%" />
-  <img src="assets/screenshot-10.png" alt="KoKo classic text-mode asset list with authorized SSH targets" title="KoKo classic text-mode asset list with authorized SSH targets" width="49%" />
-</p>
+</details>
 
 ## コンポーネント
 

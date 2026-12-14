@@ -47,30 +47,37 @@ curl -sSL https://github.com/fortserver/fortserver/releases/latest/download/quic
 
 ## 截图
 
-<p align="center">
-  <img src="assets/screenshot-01.png" alt="fortserver 特权访问管理仪表盘" title="fortserver 特权访问管理仪表盘" width="49%" />
-  <img src="assets/screenshot-02.png" alt="fortserver 资产管理" title="fortserver 资产管理" width="49%" />
-</p>
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-01.png" alt="仪表盘" width="100%" /><br />仪表盘</td>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-02.png" alt="资产管理" width="100%" /><br />资产管理</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-05.png" alt="AI 助手" width="100%" /><br />AI 助手</td>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-06.png" alt="远程桌面 (RDP)" width="100%" /><br />远程桌面 (RDP)</td>
+  </tr>
+</table>
 
-<p align="center">
-  <img src="assets/screenshot-03.png" alt="fortserver SSH 连接对话框" title="fortserver SSH 连接对话框" width="49%" />
-  <img src="assets/screenshot-04.png" alt="fortserver 终端 AI 提问" title="fortserver 终端 AI 提问" width="49%" />
-</p>
+<details>
+<summary><b>更多截图</b></summary>
+<br />
 
-<p align="center">
-  <img src="assets/screenshot-05.png" alt="fortserver AI 助手" title="fortserver AI 助手" width="49%" />
-  <img src="assets/screenshot-06.png" alt="fortserver 远程桌面会话" title="fortserver 远程桌面会话" width="49%" />
-</p>
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-03.png" alt="SSH 连接" width="100%" /><br />SSH 连接</td>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-04.png" alt="终端 AI 提问" width="100%" /><br />终端 AI 提问</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-07.png" alt="KoKo TUI 资产浏览" width="100%" /><br />KoKo TUI 资产浏览</td>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-08.png" alt="KoKo TUI 会话管理" width="100%" /><br />KoKo TUI 会话管理</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-09.png" alt="KoKo 经典模式首页" width="100%" /><br />KoKo 经典模式首页</td>
+    <td width="50%" align="center" valign="top"><img src="assets/screenshot-10.png" alt="KoKo 经典模式资产列表" width="100%" /><br />KoKo 经典模式资产列表</td>
+  </tr>
+</table>
 
-<p align="center">
-  <img src="assets/screenshot-07.png" alt="KoKo TUI asset browser with searchable authorized assets" title="KoKo TUI asset browser with searchable authorized assets" width="49%" />
-  <img src="assets/screenshot-08.png" alt="KoKo TUI multi-session manager for switching between active SSH sessions" title="KoKo TUI multi-session manager for switching between active SSH sessions" width="49%" />
-</p>
-
-<p align="center">
-  <img src="assets/screenshot-09.png" alt="KoKo classic text-mode home screen with connection shortcuts" title="KoKo classic text-mode home screen with connection shortcuts" width="49%" />
-  <img src="assets/screenshot-10.png" alt="KoKo classic text-mode asset list with authorized SSH targets" title="KoKo classic text-mode asset list with authorized SSH targets" width="49%" />
-</p>
+</details>
 
 ## 组件
 
