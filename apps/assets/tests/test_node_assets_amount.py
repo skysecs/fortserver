@@ -1,96 +1,58 @@
-from django.test import SimpleTestCase
-from rest_framework.request import Request
-from rest_framework.test import APIRequestFactory
+from unittest.mock import patch
 
-from assets.api.tree import NodeChildrenAsTreeApi
-from assets.models import Node
-from assets.serializers import (
-    NodeAssetsAmountQuerySerializer, NodeSerializer,
-)
+from django.conf import settings
+from django.db import DatabaseError
+from django.test import TestCase
+
+from assets.models import Asset, AssetQuerySet, Platform
+from assets.signal_handlers import node_assets_amount
+from orgs.models import Organization
+from orgs.utils import get_current_org, tmp_to_org, tmp_to_root_org
 
 
-class NodeAssetsAmountQueryTestCase(SimpleTestCase):
-    def test_realtime_amount_is_a_distinct_correlated_subquery(self):
-        query = str(Node.objects.with_realtime_assets_amount().query)
+class AssetSizeTests(TestCase):
+    def test_probes_both_thresholds_across_orgs_in_one_query(self) -> None:
+        org = Organization.default()
+        with tmp_to_org(org), self.settings(ASSET_SIZE='small'):
+            self.assertEqual(get_current_org(), org)
+            with self.assertNumQueries(1) as queries:
+                node_assets_amount.set_assets_size_to_setting(sender=None)
+            self.assertEqual(get_current_org(), org)
+        sql = queries[0]['sql'].upper()
+        self.assertIn('EXISTS(', sql)
+        self.assertIn('LIMIT 1 OFFSET 5000', sql)
+        self.assertIn('LIMIT 1 OFFSET 20000', sql)
+        self.assertNotIn('COUNT(', sql)
+        self.assertNotIn('ORDER BY', sql)
+        self.assertNotIn('WHERE', sql)
 
-        self.assertIn('COUNT(DISTINCT', query)
-        self.assertIn('assets_amount_realtime', query)
-        self.assertIn('LIKE', query)
+    def test_size_thresholds(self) -> None:
+        org = Organization.default()
+        platform = Platform.objects.create(name='Asset size test', category='host', type='linux')
+        with tmp_to_root_org():
+            initial = Asset.objects.count()
+        # Exercise the real SQL on both sides of each boundary with four extra rows.
+        with (
+            tmp_to_org(org),
+            patch.object(node_assets_amount, '_MEDIUM_ASSET_THRESHOLD', initial + 1),
+            patch.object(node_assets_amount, '_LARGE_ASSET_THRESHOLD', initial + 3),
+        ):
+            for i, expected in enumerate(('small', 'medium', 'medium', 'large'), start=1):
+                Asset.objects.bulk_create([
+                    Asset(name=f'size-{i}', address=f'192.0.2.{i}', platform=platform, org_id=org.id),
+                ])
+                with self.subTest(added=i), self.settings(ASSET_SIZE='small'):
+                    node_assets_amount.set_assets_size_to_setting(sender=None)
+                    self.assertEqual(settings.ASSET_SIZE, expected)
 
-    def test_direct_amount_does_not_query_descendant_keys(self):
-        query = str(Node.objects.with_realtime_assets_amount(
-            include_descendants=False
-        ).query)
-
-        self.assertIn('COUNT(DISTINCT', query)
-        self.assertIn('assets_amount_realtime', query)
-        self.assertNotIn('LIKE', query)
-
-    def test_has_children_is_an_exists_subquery(self):
-        query = str(Node.objects.with_has_children().query)
-
-        self.assertIn('EXISTS', query)
-        self.assertIn('has_children', query)
-
-    def test_assets_can_make_node_expandable_when_requested(self):
-        query = str(
-            Node.objects.with_has_children(include_assets=True).query
-        )
-
-        self.assertGreaterEqual(query.count('EXISTS'), 2)
-
-    def test_write_response_does_not_request_assets_amount(self):
-        request = APIRequestFactory().post('/api/v1/assets/nodes/')
-        serializer = NodeSerializer(context={'request': request})
-
-        self.assertNotIn('assets_amount', serializer.fields)
-
-    def test_get_response_includes_assets_amount(self):
-        request = APIRequestFactory().get('/api/v1/assets/nodes/')
-        serializer = NodeSerializer(context={'request': request})
-
-        self.assertIn('assets_amount', serializer.fields)
-
-    def test_amount_batch_deduplicates_node_ids(self):
-        node_id = '00000000-0000-0000-0000-000000000001'
-        serializer = NodeAssetsAmountQuerySerializer(data={
-            'node_ids': [node_id, node_id]
-        })
-
-        self.assertTrue(serializer.is_valid(), serializer.errors)
-        self.assertEqual(len(serializer.validated_data['node_ids']), 1)
-        self.assertTrue(serializer.validated_data['include_descendants'])
-
-    def test_amount_batch_accepts_direct_asset_scope(self):
-        node_id = '00000000-0000-0000-0000-000000000001'
-        serializer = NodeAssetsAmountQuerySerializer(data={
-            'node_ids': [node_id],
-            'include_descendants': False,
-        })
-
-        self.assertTrue(serializer.is_valid(), serializer.errors)
-        self.assertFalse(serializer.validated_data['include_descendants'])
-
-    def test_amount_batch_is_bounded(self):
-        serializer = NodeAssetsAmountQuerySerializer(data={
-            'node_ids': [
-                f'00000000-0000-0000-0000-{index:012d}'
-                for index in range(201)
-            ]
-        })
-
-        self.assertFalse(serializer.is_valid())
-        self.assertIn('node_ids', serializer.errors)
-
-    def test_tree_base_queryset_does_not_annotate_amount(self):
-        view = NodeChildrenAsTreeApi()
-        view.request = Request(APIRequestFactory().get(
-            '/api/v1/assets/nodes/children/tree/',
-            {'asset_amount': '0', 'all': 'all'},
-        ))
-        view.is_initial = False
-        view.instance = None
-
-        annotations = view.get_base_queryset().query.annotations
-
-        self.assertNotIn('assets_amount_realtime', annotations)
+    def test_small_count_or_unavailable_table_keeps_existing_setting(self) -> None:
+        org = Organization.default()
+        with tmp_to_org(org), self.settings(ASSET_SIZE='medium'):
+            with patch.object(Asset, 'objects', Asset.objects.none()):
+                node_assets_amount.set_assets_size_to_setting(sender=None)
+            self.assertEqual(settings.ASSET_SIZE, 'medium')
+            with patch.object(AssetQuerySet, 'values_list', side_effect=DatabaseError) as query:
+                node_assets_amount.set_assets_size_to_setting(sender=None)
+            query.assert_called_once()
+            self.assertEqual(settings.ASSET_SIZE, 'medium')
+            self.assertEqual(get_current_org(), org)

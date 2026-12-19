@@ -753,6 +753,8 @@ class Config(dict):
         'HTTP_LISTEN_PORT': 8080,
         'WS_LISTEN_PORT': 8070,
         'CELERY_WORKER_COUNT': 10,
+        # Keep the raw environment value so invalid settings fail validation.
+        'NOTIFICATION_WORKER_ISOLATED': 'false',
         'NOTIFICATION_WORKER_COUNT': 2,
         'NOTIFICATION_TASK_TIMEOUT': 300,
         'CELERY_QUEUE_BACKLOG_THRESHOLD': 50,
@@ -899,6 +901,8 @@ class Config(dict):
         'CHAT_AI_EMBED_URL': '',
         'CHAT_AI_BASE_URL': '',
         'CHAT_AI_API_KEY': '',
+        'CHAT_AI_API_TYPE': 'auto',
+        'CHAT_AI_IGNORE_VERIFY_CERTS': False,
         'CHAT_AI_PROXY': '',
         'CHAT_AI_MODEL': '',
         'CHAT_AI_PROVIDER': 'openai_compatible',

@@ -12,7 +12,7 @@ RUN --mount=type=cache,target=/root/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
     python distribution.py --output /out
 
-FROM fortserver/core-base:20261208_071906 AS stage-build
+FROM fortserver/core-base:20261219_113129 AS stage-build
 
 ARG VERSION
 
