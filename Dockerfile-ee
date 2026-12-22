@@ -6,6 +6,9 @@ FROM registry.fortserver.com/fortserver/core-models:${MODELS_TAG} AS build-model
 FROM registry.fortserver.com/fortserver/xpack:${VERSION} AS build-xpack
 FROM fortserver/core:${VERSION}-ce
 
+# The installer can keep the read-only SSO directory mounted across engine switches.
+LABEL org.fortserver.core.jumpgate-sso="live-v1"
+
 ENV INSIGHTFACE_MODEL_ROOT=/root/.insightface/models
 
 COPY --from=build-models /root/.insightface/models/ /root/.insightface/models/
