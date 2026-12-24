@@ -200,10 +200,10 @@ class AgentComponentAPI(APIView):
         return accounts, offset + page_size if has_more else None
 
     @transaction.atomic
-    def session_operation(self, node: Terminal, session_id: UUID | str, data: dict) -> dict:
+    def session_operation(self, node, session_id, data):
         allowed = {
             'credentials': ('session_token', 'public_key'),
-            'check': ('session_token',), 'close': ('session_token', 'command_amount'),
+            'check': ('session_token',), 'close': ('session_token',),
             'bind': ('session_token', 'terminal_session_id'),
         }
         service.require_keys(data, allowed[self.operation], ('session_token',))
@@ -238,11 +238,10 @@ class AgentComponentAPI(APIView):
                         .filter(pk=session.terminal_session_id)
                         .first()
                     )
-                    if terminal:
-                        SessionSerializer().update(terminal, {
-                            'is_finished': True, 'date_end': session.date_closed,
-                            'cmd_amount': service.integer(data.get('command_amount'), 'command_amount', 0, 2**31 - 1),
-                        })
+                    if terminal and not terminal.is_finished:
+                        SessionSerializer().update(
+                            terminal, {'is_finished': True, 'date_end': session.date_closed}
+                        )
             elif self.operation == 'bind':
                 service.check_session_authority(session)
                 terminal_session = get_object_or_404(
