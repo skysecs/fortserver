@@ -7,7 +7,7 @@ from rbac.models import Role, RoleBinding
 
 class RoleBindingFilter(BaseFilterSet):
     user__name = filters.CharFilter(
-        field_name="user__name", label=_("User name")
+        field_name="user__name", label=_("User")
     )
     user__username = filters.CharFilter(
         field_name="user__username", label=_("Username")

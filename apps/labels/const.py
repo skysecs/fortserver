@@ -1,11 +1,4 @@
-from typing import TypedDict
-
 from django.utils.functional import LazyObject
-
-
-class Selection(TypedDict):
-    include: list[str]
-    exclude: list[str]
 
 
 class LabeledResourceType(LazyObject):

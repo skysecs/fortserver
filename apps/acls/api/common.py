@@ -1,19 +1,14 @@
 from django.db.models import Q
-from django.utils.translation import gettext_lazy as _, pgettext_lazy
+from django.utils.translation import gettext_lazy as _
 from django_filters import rest_framework as drf_filters
 
-from common.drf.filters import BaseFilterSet, ResourceFilter
+from common.drf.filters import BaseFilterSet
 from common.utils import is_uuid
 
 
 class ACLUserFilterMixin(BaseFilterSet):
-    users = ResourceFilter(
-        method='filter_user', label=_('User name, username or ID'),
-        display_labels={
-            'name': pgettext_lazy('Search field', 'User name'),
-            'username': _('Username'),
-            'id': _('User ID'),
-        },
+    users = drf_filters.CharFilter(
+        method='filter_user', label=_('User name, username or ID')
     )
 
     @staticmethod
@@ -33,13 +28,8 @@ class ACLUserFilterMixin(BaseFilterSet):
 
 
 class ACLUserAssetFilterMixin(ACLUserFilterMixin):
-    assets = ResourceFilter(
-        method='filter_asset', label=_('Asset name, address or ID'),
-        display_labels={
-            'name': _('Asset name'),
-            'address': _('Asset address'),
-            'id': _('Asset ID'),
-        },
+    assets = drf_filters.CharFilter(
+        method='filter_asset', label=_('Asset name, address or ID')
     )
 
     @staticmethod

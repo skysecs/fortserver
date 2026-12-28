@@ -13,7 +13,6 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.pagination import LimitOffsetPagination
-from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
 
@@ -23,7 +22,7 @@ from assets import serializers
 from assets.api.list_tree import AssetTreeListViewSet
 from assets.clickhouse import CLICKHOUSE_HTTP_PROTOCOL
 from assets.exceptions import NotSupportedTemporarilyError
-from assets.filters import AssetPlatformFilterMixin, IpInFilterBackend, NodeFilterBackend, ProtocolFilter
+from assets.filters import IpInFilterBackend, NodeFilterBackend
 from assets.models import Asset, Gateway, Node, Platform, Protocol
 from assets.serializers.asset.page import AssetPageSerializer
 from assets.tasks import test_assets_connectivity_manual, update_assets_hardware_info_manual
@@ -31,7 +30,7 @@ from assets.utils.cidr import filter_assets_by_cidrs
 from assets.const import AllTypes, Category
 from assets.const import Protocol as ProtocolName
 from common.api import SuggestionMixin
-from common.drf.filters import BaseFilterSet, AttrRulesFilterBackend, ResourceFilter
+from common.drf.filters import BaseFilterSet, AttrRulesFilterBackend
 from common.permissions import IsValidUser
 from common.utils import get_logger, is_uuid
 from orgs.mixins import generics
@@ -39,6 +38,7 @@ from orgs.utils import tmp_to_root_org
 from perms.models import AssetPermission
 from perms.utils import AssetPermissionPermAssetUtil, AssetPermissionUtil
 from users.models import User
+from ...const import GATEWAY_NAME
 from ...notifications import BulkUpdatePlatformSkipAssetUserMsg
 
 logger = get_logger(__file__)
@@ -60,25 +60,21 @@ def get_license_asset_limit():
         return 0
 
 
-class AssetFilterSet(AssetPlatformFilterMixin, BaseFilterSet):
+class AssetFilterSet(BaseFilterSet):
     cidrs = drf_filters.CharFilter(method='filter_cidrs', label=_('CIDR ranges'))
     exclude_zone = drf_filters.UUIDFilter(field_name='zone_id', exclude=True, label=_('Exclude zone'))
     is_gateway = drf_filters.BooleanFilter(
         method='filter_is_gateway', label=_("Gateway")
     )
-    platform = ResourceFilter(
-        method='filter_platform', label=_("Platform name or ID"),
-        display_labels={'name': _('Platform name'), 'id': _('Platform ID')},
-        id_type='integer', exclude_by='name',
+    platform = drf_filters.CharFilter(
+        method='filter_platform', label=_("Platform name or ID")
     )
     exclude_platform = drf_filters.CharFilter(
-        field_name="platform__name", lookup_expr='iexact', exclude=True,
+        field_name="platform__name", lookup_expr='exact', exclude=True,
         label=_("Exclude platform name")
     )
-    zone = ResourceFilter(
-        method='filter_zone', label=_("Zone name or ID"),
-        display_labels={'name': _('Zone name'), 'id': _('Zone ID')},
-        exclude_by='id',
+    zone = drf_filters.CharFilter(
+        method='filter_zone', label=_("Zone name or ID")
     )
     type = drf_filters.ChoiceFilter(
         field_name="platform__type", label=_("Platform type"),
@@ -99,7 +95,9 @@ class AssetFilterSet(AssetPlatformFilterMixin, BaseFilterSet):
         label=_("Exclude platform category"),
         choices=Category.choices
     )
-    protocols = ProtocolFilter()
+    protocols = drf_filters.CharFilter(
+        method='filter_protocols', label=_("Protocols")
+    )
     gateway_enabled = drf_filters.BooleanFilter(
         field_name="platform__gateway_enabled", label=_("Gateway enabled")
     )
@@ -129,12 +127,10 @@ class AssetFilterSet(AssetPlatformFilterMixin, BaseFilterSet):
     )
     not_accessed_in_three_months = drf_filters.BooleanFilter(
         method='filter_not_accessed_in_three_months',
-        label=_("Not accessed for over three months"),
-        help_text=_("Includes assets created over three months ago that have never been accessed."),
+        label=_("Not accessed for over three months")
     )
     no_valid_permission = drf_filters.BooleanFilter(
-        method='filter_no_valid_permission', label=_("No valid permission"),
-        help_text=_("No valid rule grants access directly or through an asset node."),
+        method='filter_no_valid_permission', label=_("No valid permission")
     )
 
     class Meta:
@@ -151,7 +147,7 @@ class AssetFilterSet(AssetPlatformFilterMixin, BaseFilterSet):
             "gather_accounts_enabled", "not_accessed_in_three_months", "no_valid_permission",
         ]
         fields_operator = {
-            'protocols': ProtocolFilter.operators,
+            'protocols': ('in',),
             'zone': ('icontains',),
         }
 
@@ -159,6 +155,15 @@ class AssetFilterSet(AssetPlatformFilterMixin, BaseFilterSet):
     def filter_cidrs(queryset, name, value):
         cidrs = serializers.CIDRListField(allow_empty=False).run_validation(value.split(','))
         return filter_assets_by_cidrs(queryset, cidrs)
+
+    @staticmethod
+    def filter_platform(queryset, name, value):
+        if value.isdigit():
+            return queryset.filter(platform_id=value)
+        elif value == GATEWAY_NAME:
+            return queryset.filter(platform__name__istartswith=GATEWAY_NAME)
+        else:
+            return queryset.filter(platform__name=value)
 
     @staticmethod
     def filter_is_gateway(queryset, name, value):
@@ -171,6 +176,11 @@ class AssetFilterSet(AssetPlatformFilterMixin, BaseFilterSet):
             return queryset.filter(zone_id=value)
         else:
             return queryset.filter(zone__name__icontains=value)
+
+    @staticmethod
+    def filter_protocols(queryset, name, value):
+        value = value.split(',')
+        return queryset.filter(protocols__name__in=value).distinct()
 
     @staticmethod
     def filter_not_accessed_in_three_months(queryset, name, value):
@@ -311,16 +321,9 @@ class AssetViewSet(SuggestionMixin, BaseAssetViewSet):
     # Core rejects direct creation on /assets/assets/; use a typed asset API.
     chat_ai_excluded_actions = ('create',)
 
-    @extend_schema(
-        request=serializers.AssetProtocolOptionsSerializer,
-        responses=serializers.ProtocolSerializer(many=True),
-        filters=False,
-    )
-    @action(
-        methods=['post'], detail=False, url_path='protocol-options',
-        permission_classes=[IsValidUser], pagination_class=None,
-    )
-    def protocol_options(self, request: Request) -> Response:
+    @extend_schema(request=serializers.AssetProtocolOptionsSerializer, responses=serializers.ProtocolSerializer(many=True))
+    @action(methods=['post'], detail=False, url_path='protocol-options', permission_classes=[IsValidUser])
+    def protocol_options(self, request):
         serializer = serializers.AssetProtocolOptionsSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         scope = serializer.validated_data

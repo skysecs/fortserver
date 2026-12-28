@@ -24,7 +24,6 @@ from common.utils.phone import normalize_phone_number
 from fortserver.conf import Config
 from notifications.webhooks import triggers
 from users.models import User
-from .const import LoginRedirectBackend
 from .notifications import DifferentCityLoginMessage
 
 logger = get_logger(__file__)
@@ -144,7 +143,7 @@ class AuthMethod(TypedDict):
     enabled: bool
     url: str
     logo: str
-    redirect_backend: NotRequired[LoginRedirectBackend]
+    auto_redirect: NotRequired[bool]
 
 
 def get_auth_methods() -> list[AuthMethod]:
@@ -160,34 +159,34 @@ def get_auth_methods() -> list[AuthMethod]:
             'enabled': settings.AUTH_OPENID,
             'url': reverse('authentication:openid:login'),
             'logo': static('img/auth/oidc_logo.svg'),
-            'redirect_backend': LoginRedirectBackend.OPENID
+            'auto_redirect': True  # 是否支持自动重定向
         },
         {
             'name': 'CAS',
             'enabled': settings.AUTH_CAS,
             'url': reverse('authentication:cas:cas-login'),
             'logo': static('img/auth/cas_logo.svg'),
-            'redirect_backend': LoginRedirectBackend.CAS
+            'auto_redirect': True
         },
         {
             'name': 'SAML2',
             'enabled': settings.AUTH_SAML2,
             'url': reverse('authentication:saml2:saml2-login'),
             'logo': static('img/auth/saml2_logo.svg'),
-            'redirect_backend': LoginRedirectBackend.SAML2
+            'auto_redirect': True
         },
         {
             'name': settings.AUTH_OAUTH2_PROVIDER,
             'enabled': settings.AUTH_OAUTH2,
             'url': reverse('authentication:oauth2:login'),
             'logo': static_or_direct(oauth2_logo),
-            'redirect_backend': LoginRedirectBackend.OAUTH2
+            'auto_redirect': True
         },
         {
             'name': _('WeCom') if is_chinese else 'WeChat',
             'enabled': settings.AUTH_WECOM,
             'url': reverse('authentication:wecom-qr-login'),
-            'logo': static('img/auth/wecom_logo.png'),
+            'logo': static('img/auth/wecom_logo.svg'),
         },
         {
             'name': _('DingTalk'),

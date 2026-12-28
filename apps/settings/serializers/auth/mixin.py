@@ -63,13 +63,12 @@ class LDAPSerializerMixin:
         tls_util.sync_files(content_map=content_map)
         tls_util.refresh_global_options()
 
-    def _invalidate_ldap_users_cache_if_needed(self) -> None:
+    def _invalidate_ldap_users_cache_if_needed(self):
         category = getattr(self, 'category', None)
         if not category:
             return
-        prefix = f'AUTH_{category.upper()}'
-        keys = {f'{prefix}_USER_ATTR_MAP', f'{prefix}_EXPAND_NESTED_GROUPS'}
-        if keys.isdisjoint(getattr(self, 'validated_data', {})):
+        attr_map_key = f'AUTH_{category.upper()}_USER_ATTR_MAP'
+        if attr_map_key not in getattr(self, 'validated_data', {}):
             return
         from settings.utils.ldap import LDAPCacheUtil
         LDAPCacheUtil(category=category).delete_users()

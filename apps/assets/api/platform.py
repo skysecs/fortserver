@@ -15,7 +15,6 @@ from rest_framework.serializers import ValidationError
 
 from assets.automations.methods import automation_params_serializer
 from assets.const import AllTypes
-from assets.filters import ProtocolFilter
 from assets.icons import PLATFORM_ICONS, icon_url
 from assets.models import (
     Platform, PlatformPackage, Node, Asset, PlatformProtocol, PlatformAutomation,
@@ -41,7 +40,6 @@ def _check_platform_editable(platform):
 
 
 class PlatformFilter(filters.FilterSet):
-    protocols = ProtocolFilter()
     name__startswith = filters.CharFilter(
         field_name='name', lookup_expr='istartswith',
         label=_('Name starts with')
@@ -49,10 +47,9 @@ class PlatformFilter(filters.FilterSet):
 
     class Meta:
         model = Platform
-        fields = ['name', 'name__startswith', 'category', 'type', 'protocols']
+        fields = ['name', 'name__startswith', 'category', 'type']
         fields_operator = {
             'name__startswith': ('startswith',),
-            'protocols': ProtocolFilter.operators,
         }
 
 

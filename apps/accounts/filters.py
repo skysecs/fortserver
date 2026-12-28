@@ -2,7 +2,7 @@
 #
 import uuid
 
-from django.db.models import Q, QuerySet
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django_filters import rest_framework as drf_filters
@@ -160,8 +160,9 @@ class AccountFilterSet(UUIDFilterMixin, BaseFilterSet):
     has_secret = drf_filters.BooleanFilter(
         method="filter_has_secret", label=_("Has secret")
     )
-    platform = drf_filters.NumberFilter(
-        field_name="asset__platform_id", decimal_places=0, label=_("Platform ID")
+    platform = drf_filters.CharFilter(
+        field_name="asset__platform_id", lookup_expr="exact",
+        label=_("Platform ID")
     )
     category = drf_filters.ChoiceFilter(
         field_name="asset__platform__category", lookup_expr="exact",
@@ -176,43 +177,40 @@ class AccountFilterSet(UUIDFilterMixin, BaseFilterSet):
     source = drf_filters.ChoiceFilter(
         label=_("Source"), choices=Source.choices
     )
-    recent_help = _("Covers the last 7 days.")
-    inactive_help = _("More than 30 days ago or no record yet.")
     latest_discovery = drf_filters.BooleanFilter(
-        method="filter_latest", label=_("Recently discovered"), help_text=recent_help
+        method="filter_latest", label=_("Recently discovered")
     )
     latest_accessed = drf_filters.BooleanFilter(
-        method="filter_latest", label=_("Recently accessed"), help_text=recent_help
+        method="filter_latest", label=_("Recently accessed")
     )
     latest_updated = drf_filters.BooleanFilter(
-        method="filter_latest", label=_("Recently updated"), help_text=recent_help
+        method="filter_latest", label=_("Recently updated")
     )
     latest_secret_changed = drf_filters.BooleanFilter(
-        method="filter_latest", label=_("Recently changed secret"), help_text=recent_help
+        method="filter_latest", label=_("Recently changed secret")
     )
     latest_secret_change_failed = drf_filters.BooleanFilter(
-        method="filter_latest", label=_("Recent secret change failed"), help_text=recent_help
+        method="filter_latest", label=_("Recent secret change failed")
     )
     risk = ChoiceInFilter(
         method="filter_risk", choices=RiskChoice.choices, label=_("Risk")
     )
-    integrationapplication = drf_filters.UUIDFilter(
+    integrationapplication = drf_filters.CharFilter(
         method="filter_integrationapplication",
         label=_("Integration application ID")
     )
     integrationapplications = drf_filters.CharFilter(
         method="filter_integrationapplications",
-        label=_("Shared application IDs"),
-        help_text=_("Only accounts authorized by every listed application."),
+        label=_("Integration application IDs")
     )
     long_time_no_change_secret = drf_filters.BooleanFilter(
-        method="filter_long_time", label=_("Long time no secret change"), help_text=inactive_help
+        method="filter_long_time", label=_("Long time no secret change")
     )
     long_time_no_login = drf_filters.BooleanFilter(
-        method="filter_long_time", label=_("Long time no login"), help_text=inactive_help
+        method="filter_long_time", label=_("Long time no login")
     )
     long_time_no_verified = drf_filters.BooleanFilter(
-        method="filter_long_time", label=_("Long time no verification"), help_text=inactive_help
+        method="filter_long_time", label=_("Long time no verification")
     )
 
     class Meta:
@@ -229,8 +227,6 @@ class AccountFilterSet(UUIDFilterMixin, BaseFilterSet):
             "long_time_no_change_secret", "long_time_no_login",
             "long_time_no_verified",
         ]
-        # Repeated equalities are sent as a single comma-separated intersection.
-        conjoined_fields = {"integrationapplications": "uuid"}
         fields_operator = {
             "risk": ("exact", "in"),
         }
@@ -270,16 +266,14 @@ class AccountFilterSet(UUIDFilterMixin, BaseFilterSet):
         return queryset.filter(risks__risk__in=value).distinct()
 
     @staticmethod
-    def filter_integrationapplication(
-        queryset: QuerySet[Account], name: str, value: uuid.UUID | None,
-    ) -> QuerySet[Account]:
+    def filter_integrationapplication(queryset, name, value):
         if not value:
             return queryset
 
         integrationapplication = IntegrationApplication.objects.filter(pk=value).first()
         if not integrationapplication:
-            return queryset.none()
-        return queryset.filter(pk__in=integrationapplication.get_accounts().values('pk'))
+            return IntegrationApplication.objects.none()
+        return queryset & integrationapplication.get_accounts()
 
     @staticmethod
     def filter_integrationapplications(queryset, name, value):

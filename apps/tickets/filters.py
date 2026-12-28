@@ -2,7 +2,7 @@ from django.db.models import Exists, OuterRef, Q
 from django.utils.translation import gettext_lazy as _
 from django_filters import rest_framework as filters
 
-from common.drf.filters import BaseFilterSet, ResourceFilter
+from common.drf.filters import BaseFilterSet
 from orgs.models import Organization
 from orgs.utils import tmp_to_root_org
 from tickets.const import TicketOrigin
@@ -35,34 +35,22 @@ class TicketFilter(BaseFilterSet):
         field_name='beneficiaries__user_id', label=_('Beneficiary ID')
     )
     assignees__id = filters.UUIDFilter(
-        method='filter_assignees_id', label=_('Pending approver ID'),
-        help_text=_('Tickets waiting for this user to review.'),
+        method='filter_assignees_id', label=_('Assignee ID')
     )
-    processed_by = filters.UUIDFilter(
-        method='filter_processed_by', label=_('Past approver ID'),
-        help_text=_('Tickets this user approved, rejected or transferred.'),
-    )
+    processed_by = filters.UUIDFilter(method='filter_processed_by', label=_('Assignee ID'))
     cc_users__id = filters.UUIDFilter(
         field_name='cc_users__id', label=_('CC users'), distinct=True,
     )
-    relevant_asset = ResourceFilter(
+    relevant_asset = filters.CharFilter(
         method='filter_relevant_asset',
-        label=_('Relevant asset name or address'),
-        display_labels={
-            'name': _('Relevant asset name'),
-            'address': _('Relevant asset address'),
-        },
+        label=_('Relevant asset name or address')
     )
     relevant_command = filters.CharFilter(
         method='filter_relevant_command', label=_('Relevant command')
     )
-    applicant_username_name = ResourceFilter(
+    applicant_username_name = filters.CharFilter(
         method='filter_applicant_username_name',
-        label=_('Applicant name or username'),
-        display_labels={
-            'name': _('Applicant name'),
-            'username': _('Applicant username'),
-        },
+        label=_('Applicant name or username')
     )
     state = filters.CharFilter(
         method='filter_state', label=_('Approval result')

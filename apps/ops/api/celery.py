@@ -2,7 +2,7 @@
 #
 import re
 import logging
-from django.db.models import Count, Q, QuerySet
+from django.db.models import Count, Q
 
 from django.shortcuts import get_object_or_404
 from django.core.cache import cache
@@ -14,7 +14,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from common.api import CommonApiMixin
-from common.drf.filters import BaseFilterSet, ResourceFilter
+from common.drf.filters import BaseFilterSet
 from common.exceptions import JMSException
 from common.utils.timezone import local_now
 from common.utils.verify_code import VERIFY_CODE_TASKS
@@ -83,24 +83,22 @@ class CeleryMonitorStopAPIView(APIView):
 
 
 class CeleryTaskFilterSet(BaseFilterSet):
-    name = ResourceFilter(
-        method='filter_name', label=gettext_lazy('Task name or comment'),
-        display_labels={
-            'name': gettext_lazy('Task name'),
-            'comment': gettext_lazy('Task comment'),
-        },
+    name = drf_filters.CharFilter(
+        method='filter_name', label=gettext_lazy('Task name or comment')
     )
 
     @staticmethod
-    def filter_name(queryset: QuerySet[CeleryTask], name: str, value: str) -> QuerySet[CeleryTask]:
-        # Comments are translated task metadata, not a database column.
-        task_ids = []
-        term = value.casefold()
+    def filter_name(queryset, name, value):
+        _ids = []
         for task in queryset:
             comment = task.meta.get('comment')
-            if term in task.name.casefold() or (comment and term in str(comment).casefold()):
-                task_ids.append(task.id)
-        return queryset.filter(id__in=task_ids)
+            if not comment:
+                continue
+            if value not in comment:
+                continue
+            _ids.append(task.id)
+        queryset = queryset.filter(id__in=_ids)
+        return queryset
 
     class Meta:
         model = CeleryTask

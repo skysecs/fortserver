@@ -1,7 +1,7 @@
 import uuid
 from django.conf import settings
 from django.contrib import auth
-from django.http import HttpRequest, HttpResponseRedirect
+from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.utils.crypto import constant_time_compare
 from django.utils.http import urlencode
@@ -99,28 +99,28 @@ class OAuth2AuthCallbackView(View, FlashMessageMixin):
 class OAuth2EndSessionView(View):
     http_method_names = ['get', 'post', ]
 
-    def get(self, request: HttpRequest) -> HttpResponseRedirect:
+    def get(self, request):
         """ Processes GET requests. """
         log_prompt = "Process GET requests [OAuth2EndSessionView]: {}"
         logger.debug(log_prompt.format('Start'))
         return self.post(request)
 
-    def post(self, request: HttpRequest) -> HttpResponseRedirect:
+    def post(self, request):
         """ Processes POST requests. """
         log_prompt = "Process POST requests [OAuth2EndSessionView]: {}"
         logger.debug(log_prompt.format('Start'))
 
-        logout_url = settings.LOGOUT_REDIRECT_URL
+        logout_url = settings.LOGOUT_REDIRECT_URL or '/'
+
+        # Log out the current user.
         if request.user.is_authenticated:
             logger.debug(log_prompt.format('Log out the current user: {}'.format(request.user)))
             auth.logout(request)
 
-            if settings.AUTH_OAUTH2_LOGOUT_COMPLETELY:
-                logout_url = settings.AUTH_OAUTH2_PROVIDER_END_SESSION_ENDPOINT or logout_url
+            logout_url = settings.AUTH_OAUTH2_PROVIDER_END_SESSION_ENDPOINT
+            if settings.AUTH_OAUTH2_LOGOUT_COMPLETELY and logout_url:
+                logger.debug(log_prompt.format('Log out OAUTH2 platform user session synchronously'))
+                return HttpResponseRedirect(logout_url)
 
-        # Returning to the site root immediately starts SSO again if the provider session is still active.
-        if not logout_url or logout_url.rstrip('/') in {
-            '', settings.SITE_URL.rstrip('/'), request.build_absolute_uri('/').rstrip('/'),
-        }:
-            logout_url = reverse('authentication:login') + '?admin=1'
+        logger.debug(log_prompt.format('Redirect'))
         return HttpResponseRedirect(logout_url)
