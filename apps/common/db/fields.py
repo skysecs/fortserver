@@ -378,9 +378,7 @@ class RelatedManager:
         self.instance.__dict__[self.field.name] = value
 
     @classmethod
-    def get_to_filter_qs(
-        cls, value: object, to_model: type[models.Model], *, queryset: QuerySet | None = None,
-    ) -> list[Q]:
+    def get_to_filter_qs(cls, value, to_model, *, queryset=None):
         """
         这个是 instance 去查找 to_model 的 queryset 的 Q
         :param value:
@@ -395,7 +393,7 @@ class RelatedManager:
             return default
         elif value["type"] == "ids" and isinstance(value.get("ids"), list):
             return [Q(id__in=value["ids"])]
-        elif value["type"] == "attrs":
+        elif value["type"] == "attrs" and isinstance(value.get("attrs"), list):
             return cls._get_filter_attrs_qs(value, to_model, queryset=queryset)
         else:
             return default
@@ -443,22 +441,26 @@ class RelatedManager:
         return q
 
     @classmethod
-    def get_validated_attr_rules(
-        cls, to_model: type[models.Model], attr_rules: object,
-    ) -> list[tuple[str, Any, str]]:
+    def _get_filter_attrs_qs(cls, value, to_model, *, queryset=None):
+        allowed_attrs = None
         # Asset subclasses use the same public attributes as Asset.
         for model in (to_model, *to_model._meta.get_parent_list()):
             allowed_attrs = cls._allowed_filter_attrs.get(model._meta.label_lower)
             if allowed_attrs is not None:
                 break
-        else:
+        if allowed_attrs is None:
             raise DRFValidationError({'attr_rules': gettext('Unsupported filter model.')})
 
-        if not isinstance(attr_rules, list) or not attr_rules:
-            raise DRFValidationError({'attr_rules': gettext('Invalid attribute rule.')})
-
-        rules = []
-        for attr in attr_rules:
+        filters = []
+        email_rules = []
+        match_user_email = queryset is not None and to_model._meta.label_lower == 'users.user'
+        # 特殊情况有这几种，
+        # 1. 像 资产中的 type 和 category，集成自 Platform。所以不能直接查询
+        # 2. 像 资产中的 nodes，不是简单的 m2m，是树 的关系
+        # 3. 像 用户中的 orgs 也不是简单的 m2m，也是计算出来的
+        # get_filter_{}_attr_q 处理复杂的
+        custom_attr_filter = getattr(to_model, "get_json_filter_attr_q", None)
+        for attr in value["attrs"]:
             if not isinstance(attr, dict):
                 raise DRFValidationError({'attr_rules': gettext('Invalid attribute rule.')})
 
@@ -469,24 +471,7 @@ class RelatedManager:
                 raise DRFValidationError({'attr_rules': gettext('Invalid filter attribute.')})
             if val is None or not isinstance(match, str):
                 raise DRFValidationError({'attr_rules': gettext('Invalid attribute rule.')})
-            rules.append((name, val, match))
-        return rules
 
-    @classmethod
-    def _get_filter_attrs_qs(
-        cls, value: dict[str, object] | None, to_model: type[models.Model], *, queryset: QuerySet | None = None,
-    ) -> list[Q]:
-        rules = cls.get_validated_attr_rules(to_model, (value or {}).get('attrs'))
-        filters = []
-        email_rules = []
-        match_user_email = queryset is not None and to_model._meta.label_lower == 'users.user'
-        # 特殊情况有这几种，
-        # 1. 像 资产中的 type 和 category，集成自 Platform。所以不能直接查询
-        # 2. 像 资产中的 nodes，不是简单的 m2m，是树 的关系
-        # 3. 像 用户中的 orgs 也不是简单的 m2m，也是计算出来的
-        # get_filter_{}_attr_q 处理复杂的
-        custom_attr_filter = getattr(to_model, "get_json_filter_attr_q", None)
-        for name, val, match in rules:
             if match_user_email and name == 'email' and match in cls._user_email_matchers:
                 if not isinstance(val, str):
                     raise DRFValidationError({'attr_rules': gettext('Invalid attribute rule.')})
@@ -611,22 +596,22 @@ class JSONManyToManyDescriptor:
         # 自定义的情况：比如 nodes, category
         res = True
         to_model = apps.get_model(self.field.to)
-        # Reject invalid stored rules before any lookup. A non-match could skip a deny rule.
-        rules = RelatedManager.get_validated_attr_rules(to_model, attr_rules)
         custom_attr_filter = getattr(to_model, "get_json_filter_attr_q", None)
 
         custom_q = Q()
-        for name, rule_value, rule_match in rules:
-            value = getattr(obj, name, None)
+        for rule in attr_rules:
+            value = getattr(obj, rule['name'], None)
             if value is None:
                 value = ''
+            rule_value = rule.get('value', '')
+            rule_match = rule.get('match', 'exact')
 
             custom_filter_q = None
-            spec_attr_filter = getattr(to_model, "get_{}_filter_attr_q".format(name), None)
+            spec_attr_filter = getattr(to_model, "get_{}_filter_attr_q".format(rule['name']), None)
             if spec_attr_filter:
                 custom_filter_q = spec_attr_filter(rule_value, rule_match)
             elif custom_attr_filter:
-                custom_filter_q = custom_attr_filter(name, rule_value, rule_match)
+                custom_filter_q = custom_attr_filter(rule['name'], rule_value, rule_match)
             if custom_filter_q:
                 custom_q &= custom_filter_q
                 continue
@@ -675,12 +660,12 @@ class JSONManyToManyDescriptor:
                     value = set(map(str, value))
                     rule_value = set(map(str, rule_value))
 
-                    if rule_match == 'm2m_all':
+                    if rule['match'] == 'm2m_all':
                         res &= rule_value.issubset(value)
                     else:
                         res &= bool(value & rule_value)
                 case __:
-                    logging.error("unknown match: {}".format(rule_match))
+                    logging.error("unknown match: {}".format(rule['match']))
                     res &= False
 
             if not res:
